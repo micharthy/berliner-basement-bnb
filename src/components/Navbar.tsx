@@ -1,7 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Building2, Menu, Heart, User } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const Navbar = () => {
+  const navigate = useNavigate();
+
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-border bg-card/80 backdrop-blur-lg">
       <div className="container mx-auto px-4 py-4">
@@ -15,7 +18,10 @@ const Navbar = () => {
             <button className="text-foreground hover:text-primary transition-colors font-medium">
               Explore
             </button>
-            <button className="text-foreground hover:text-primary transition-colors font-medium">
+            <button 
+              onClick={() => navigate("/list-space")}
+              className="text-foreground hover:text-primary transition-colors font-medium"
+            >
               List Your Space
             </button>
             <button className="text-foreground hover:text-primary transition-colors font-medium">
