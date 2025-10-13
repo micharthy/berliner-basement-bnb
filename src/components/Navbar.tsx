@@ -15,7 +15,10 @@ const Navbar = () => {
           </div>
 
           <div className="hidden md:flex items-center gap-6">
-            <button className="text-foreground hover:text-primary transition-colors font-medium">
+            <button 
+              onClick={() => navigate("/explore")}
+              className="text-foreground hover:text-primary transition-colors font-medium"
+            >
               Explore
             </button>
             <button 

@@ -1,9 +1,18 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, MapPin } from "lucide-react";
 import heroImage from "@/assets/hero-basement.jpg";
 
 const Hero = () => {
+  const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const handleSearch = () => {
+    navigate('/explore');
+  };
+
   return (
     <section className="relative h-[600px] overflow-hidden">
       <div
@@ -30,9 +39,12 @@ const Hero = () => {
               <Input
                 placeholder="Berlin, Germany"
                 className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-0"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
               />
             </div>
-            <Button size="lg" variant="hero" className="whitespace-nowrap">
+            <Button size="lg" variant="hero" className="whitespace-nowrap" onClick={handleSearch}>
               <Search className="h-5 w-5" />
               Search Spaces
             </Button>
