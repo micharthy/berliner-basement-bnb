@@ -3,10 +3,10 @@ import { Badge } from "@/components/ui/badge";
 import { Star, MapPin, Users } from "lucide-react";
 
 interface ListingCardProps {
-  image: string;
+  image_url: string;
   title: string;
   location: string;
-  price: number;
+  price_per_month: number;
   rating: number;
   reviews: number;
   capacity: number;
@@ -14,10 +14,10 @@ interface ListingCardProps {
 }
 
 const ListingCard = ({
-  image,
+  image_url,
   title,
   location,
-  price,
+  price_per_month,
   rating,
   reviews,
   capacity,
@@ -27,7 +27,7 @@ const ListingCard = ({
     <Card className="group overflow-hidden border-border hover:shadow-xl transition-all duration-300 cursor-pointer">
       <div className="relative aspect-square overflow-hidden">
         <img
-          src={image}
+          src={image_url}
           alt={title}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
         />
@@ -56,7 +56,7 @@ const ListingCard = ({
         </div>
 
         <div className="pt-2 flex items-baseline gap-1">
-          <span className="text-2xl font-bold text-foreground">€{price}</span>
+          <span className="text-2xl font-bold text-foreground">€{price_per_month}</span>
           <span className="text-muted-foreground">/month</span>
         </div>
       </CardContent>

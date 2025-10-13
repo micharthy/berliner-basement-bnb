@@ -9,24 +9,27 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, Upload } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
 const listingSchema = z.object({
-  title: z.string().trim().min(10, "Title must be at least 10 characters").max(100, "Title must be less than 100 characters"),
-  description: z.string().trim().min(50, "Description must be at least 50 characters").max(1000, "Description must be less than 1000 characters"),
-  address: z.string().trim().min(5, "Address is required").max(200, "Address must be less than 200 characters"),
-  size: z.string().refine((val) => !isNaN(Number(val)) && Number(val) > 0, "Size must be a positive number"),
-  price: z.string().refine((val) => !isNaN(Number(val)) && Number(val) > 0, "Price must be a positive number"),
-  amenities: z.string().trim().max(500, "Amenities must be less than 500 characters"),
+  title: z.string().trim().min(1, "Title is required"),
+  location: z.string().trim().min(1, "Location is required"),
+  price_per_month: z.preprocess(
+    (a) => parseInt(z.string().parse(a), 10),
+    z.number().positive()
+  ),
+  capacity: z.preprocess(
+    (a) => parseInt(z.string().parse(a), 10),
+    z.number().positive()
+  ),
+  type: z.string().trim().min(1, "Type is required"),
 });
 
 type ListingFormValues = z.infer<typeof listingSchema>;
@@ -40,27 +43,43 @@ const ListSpace = () => {
     resolver: zodResolver(listingSchema),
     defaultValues: {
       title: "",
-      description: "",
-      address: "",
-      size: "",
-      price: "",
-      amenities: "",
+      location: "",
+      price_per_month: "",
+      capacity: "",
+      type: "",
     },
   });
 
   const onSubmit = async (data: ListingFormValues) => {
     setIsSubmitting(true);
-    
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    
-    toast({
-      title: "Listing submitted!",
-      description: "Your basement space has been listed successfully.",
-    });
-    
-    setIsSubmitting(false);
-    navigate("/");
+    try {
+      const response = await fetch("http://localhost:3001/api/listings", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to create listing");
+      }
+
+      toast({
+        title: "Listing submitted!",
+        description: "Your basement space has been listed successfully.",
+      });
+      navigate("/");
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Error",
+        description: "Failed to submit listing.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -99,9 +118,6 @@ const ListSpace = () => {
                         {...field}
                       />
                     </FormControl>
-                    <FormDescription>
-                      Create a catchy title that highlights your space's best features
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -109,65 +125,24 @@ const ListSpace = () => {
 
               <FormField
                 control={form.control}
-                name="description"
+                name="location"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description</FormLabel>
+                    <FormLabel>Location</FormLabel>
                     <FormControl>
-                      <Textarea
-                        placeholder="Describe your basement space, its condition, access hours, and what makes it special..."
-                        className="min-h-[150px]"
+                      <Input
+                        placeholder="e.g., Kreuzberg, Berlin"
                         {...field}
                       />
                     </FormControl>
-                    <FormDescription>
-                      Minimum 50 characters. Be detailed and honest about your space.
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
 
-              <div className="grid md:grid-cols-2 gap-6">
-                <FormField
-                  control={form.control}
-                  name="address"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Address</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Street address, Berlin"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="size"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Size (m²)</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          placeholder="25"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
               <FormField
                 control={form.control}
-                name="price"
+                name="price_per_month"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Price per Month (€)</FormLabel>
@@ -178,9 +153,6 @@ const ListSpace = () => {
                         {...field}
                       />
                     </FormControl>
-                    <FormDescription>
-                      Set a competitive monthly rental price
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -188,31 +160,38 @@ const ListSpace = () => {
 
               <FormField
                 control={form.control}
-                name="amenities"
+                name="capacity"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Amenities</FormLabel>
+                    <FormLabel>Capacity (people)</FormLabel>
                     <FormControl>
-                      <Textarea
-                        placeholder="e.g., Climate controlled, 24/7 access, security cameras, WiFi available"
+                      <Input
+                        type="number"
+                        placeholder="4"
                         {...field}
                       />
                     </FormControl>
-                    <FormDescription>
-                      List key features and amenities (optional)
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
 
-              <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary/40 transition-colors cursor-pointer">
-                <Upload className="h-12 w-12 mx-auto mb-3 text-muted-foreground" />
-                <p className="text-foreground font-medium mb-1">Upload Photos</p>
-                <p className="text-sm text-muted-foreground">
-                  Add photos of your space (coming soon)
-                </p>
-              </div>
+              <FormField
+                control={form.control}
+                name="type"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Type</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="e.g., Storage, Workspace, Studio"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <div className="flex gap-4">
                 <Button
