@@ -44,8 +44,8 @@ const ListSpace = () => {
     defaultValues: {
       title: "",
       location: "",
-      price_per_month: "",
-      capacity: "",
+      price_per_month: 0,
+      capacity: 0,
       type: "",
     },
   });

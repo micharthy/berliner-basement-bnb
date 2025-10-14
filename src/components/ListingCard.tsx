@@ -1,8 +1,10 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Star, MapPin, Users } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 interface ListingCardProps {
+  id?: number;
   image_url: string;
   title: string;
   location: string;
@@ -14,6 +16,7 @@ interface ListingCardProps {
 }
 
 const ListingCard = ({
+  id,
   image_url,
   title,
   location,
@@ -23,8 +26,19 @@ const ListingCard = ({
   capacity,
   type,
 }: ListingCardProps) => {
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    if (id) {
+      navigate(`/listing/${id}`);
+    }
+  };
+
   return (
-    <Card className="group overflow-hidden border-border hover:shadow-xl transition-all duration-300 cursor-pointer">
+    <Card 
+      className="group overflow-hidden border-border hover:shadow-xl transition-all duration-300 cursor-pointer"
+      onClick={handleClick}
+    >
       <div className="relative aspect-square overflow-hidden">
         <img
           src={image_url}

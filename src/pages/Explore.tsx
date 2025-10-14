@@ -15,10 +15,10 @@ import listing4 from "@/assets/listing-4.jpg";
 const allListings = [
   {
     id: 1,
-    image: listing1,
+    image_url: listing1,
     title: "Industrial Loft Bedroom",
     location: "Kreuzberg, Berlin",
-    price: 850,
+    price_per_month: 850,
     rating: 4.9,
     reviews: 127,
     capacity: 2,
@@ -26,10 +26,10 @@ const allListings = [
   },
   {
     id: 2,
-    image: listing2,
+    image_url: listing2,
     title: "Creative Workspace Studio",
     location: "Friedrichshain, Berlin",
-    price: 680,
+    price_per_month: 680,
     rating: 4.8,
     reviews: 94,
     capacity: 4,
@@ -37,10 +37,10 @@ const allListings = [
   },
   {
     id: 3,
-    image: listing3,
+    image_url: listing3,
     title: "Music Production Studio",
     location: "Neukölln, Berlin",
-    price: 920,
+    price_per_month: 920,
     rating: 5.0,
     reviews: 156,
     capacity: 6,
@@ -48,10 +48,10 @@ const allListings = [
   },
   {
     id: 4,
-    image: listing4,
+    image_url: listing4,
     title: "Private Fitness Center",
     location: "Prenzlauer Berg, Berlin",
-    price: 1100,
+    price_per_month: 1100,
     rating: 4.7,
     reviews: 83,
     capacity: 8,
@@ -59,10 +59,10 @@ const allListings = [
   },
   {
     id: 5,
-    image: listing1,
+    image_url: listing1,
     title: "Cozy Storage Space",
     location: "Mitte, Berlin",
-    price: 450,
+    price_per_month: 450,
     rating: 4.6,
     reviews: 65,
     capacity: 1,
@@ -70,10 +70,10 @@ const allListings = [
   },
   {
     id: 6,
-    image: listing2,
+    image_url: listing2,
     title: "Artist Workshop",
     location: "Kreuzberg, Berlin",
-    price: 780,
+    price_per_month: 780,
     rating: 4.9,
     reviews: 112,
     capacity: 3,
@@ -91,7 +91,7 @@ const Explore = () => {
   const filteredListings = allListings.filter((listing) => {
     const matchesSearch = listing.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          listing.location.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesPrice = listing.price >= priceRange[0] && listing.price <= priceRange[1];
+    const matchesPrice = listing.price_per_month >= priceRange[0] && listing.price_per_month <= priceRange[1];
     const matchesType = selectedType === "all" || listing.type === selectedType;
     const matchesLocation = selectedLocation === "all" || listing.location.includes(selectedLocation);
     
