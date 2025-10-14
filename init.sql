@@ -37,9 +37,9 @@ INSERT INTO users (email, password_hash, full_name) VALUES
 
 -- Mock Listings
 INSERT INTO listings (image_url, title, location, price_per_month, rating, reviews, capacity, type, owner_id) VALUES
-('/placeholder.svg', 'Industrial Loft Bedroom', 'Kreuzberg, Berlin', 850, 4.9, 127, 2, 'Living', 1),
-('/placeholder.svg', 'Creative Workspace Studio', 'Friedrichshain, Berlin', 680, 4.8, 94, 4, 'Office', 2),
-('/placeholder.svg', 'Music Production Studio', 'Neukölln, Berlin', 920, 5.0, 156, 6, 'Studio', 3);
+('/assets/listing-1.jpg', 'Industrial Loft Bedroom', 'Kreuzberg, Berlin', 850, 4.9, 127, 2, 'Living', 1),
+('/assets/listing-2.jpg', 'Creative Workspace Studio', 'Friedrichshain, Berlin', 680, 4.8, 94, 4, 'Office', 2),
+('/assets/listing-3.jpg', 'Music Production Studio', 'Neukölln, Berlin', 920, 5.0, 156, 6, 'Studio', 3);
 
 -- Mock Bookings
 INSERT INTO bookings (user_id, listing_id, start_date, end_date) VALUES

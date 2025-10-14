@@ -7,6 +7,8 @@ const port = 3000;
 
 app.use(cors());
 app.use(express.json());
+app.use(express.static('../public'));
+app.use('/src', express.static('../src'));
 
 const pool = new Pool({
   user: 'user',
@@ -52,6 +54,13 @@ app.get('/api/health', async (req, res) => {
     console.error(err);
     res.status(500).send('Database connection failed');
   }
+});
+
+app.post('/api/contact', (req, res) => {
+  const { name, email, message } = req.body;
+  // TODO: Implement email sending
+  console.log('Contact form submission:', { name, email, message });
+  res.status(200).send('Message received');
 });
 
 app.listen(port, () => {

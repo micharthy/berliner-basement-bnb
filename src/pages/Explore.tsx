@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ListingCard from "@/components/ListingCard";
@@ -7,91 +7,33 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
 import { Search, SlidersHorizontal } from "lucide-react";
-import listing1 from "@/assets/listing-1.jpg";
-import listing2 from "@/assets/listing-2.jpg";
-import listing3 from "@/assets/listing-3.jpg";
-import listing4 from "@/assets/listing-4.jpg";
-
-const allListings = [
-  {
-    id: 1,
-    image_url: listing1,
-    title: "Industrial Loft Bedroom",
-    location: "Kreuzberg, Berlin",
-    price_per_month: 850,
-    rating: 4.9,
-    reviews: 127,
-    capacity: 2,
-    type: "Living",
-  },
-  {
-    id: 2,
-    image_url: listing2,
-    title: "Creative Workspace Studio",
-    location: "Friedrichshain, Berlin",
-    price_per_month: 680,
-    rating: 4.8,
-    reviews: 94,
-    capacity: 4,
-    type: "Office",
-  },
-  {
-    id: 3,
-    image_url: listing3,
-    title: "Music Production Studio",
-    location: "Neukölln, Berlin",
-    price_per_month: 920,
-    rating: 5.0,
-    reviews: 156,
-    capacity: 6,
-    type: "Studio",
-  },
-  {
-    id: 4,
-    image_url: listing4,
-    title: "Private Fitness Center",
-    location: "Prenzlauer Berg, Berlin",
-    price_per_month: 1100,
-    rating: 4.7,
-    reviews: 83,
-    capacity: 8,
-    type: "Fitness",
-  },
-  {
-    id: 5,
-    image_url: listing1,
-    title: "Cozy Storage Space",
-    location: "Mitte, Berlin",
-    price_per_month: 450,
-    rating: 4.6,
-    reviews: 65,
-    capacity: 1,
-    type: "Storage",
-  },
-  {
-    id: 6,
-    image_url: listing2,
-    title: "Artist Workshop",
-    location: "Kreuzberg, Berlin",
-    price_per_month: 780,
-    rating: 4.9,
-    reviews: 112,
-    capacity: 3,
-    type: "Studio",
-  },
-];
 
 const Explore = () => {
+  const [allListings, setAllListings] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [priceRange, setPriceRange] = useState([0, 1500]);
   const [selectedType, setSelectedType] = useState("all");
   const [selectedLocation, setSelectedLocation] = useState("all");
   const [showFilters, setShowFilters] = useState(false);
 
+  useEffect(() => {
+    const fetchListings = async () => {
+      try {
+        const response = await fetch("http://localhost:3001/api/listings");
+        const data = await response.json();
+        setAllListings(data);
+      } catch (error) {
+        console.error("Error fetching listings:", error);
+      }
+    };
+
+    fetchListings();
+  }, []);
+
   const filteredListings = allListings.filter((listing) => {
     const matchesSearch = listing.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          listing.location.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesPrice = listing.price_per_month >= priceRange[0] && listing.price_per_month <= priceRange[1];
+    const matchesPrice = parseFloat(listing.price_per_month) >= priceRange[0] && parseFloat(listing.price_per_month) <= priceRange[1];
     const matchesType = selectedType === "all" || listing.type === selectedType;
     const matchesLocation = selectedLocation === "all" || listing.location.includes(selectedLocation);
     
