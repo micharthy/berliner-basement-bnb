@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import ListSpace from "./pages/ListSpace";
 import Explore from "./pages/Explore";
 import ListingDetail from "./pages/ListingDetail";
+import UserProfile from "./pages/UserProfile";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -22,6 +23,7 @@ const App = () => (
           <Route path="/explore" element={<Explore />} />
           <Route path="/list-space" element={<ListSpace />} />
           <Route path="/listing/:id" element={<ListingDetail />} />
+          <Route path="/profile/:userId" element={<UserProfile />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

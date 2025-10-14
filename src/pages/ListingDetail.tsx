@@ -194,7 +194,12 @@ const ListingDetail = () => {
                     {listing.host.name.charAt(0)}
                   </div>
                   <div>
-                    <p className="font-medium">{listing.host.name}</p>
+                    <button
+                      onClick={() => navigate(`/profile/${listing.id}`)}
+                      className="font-medium hover:underline text-foreground"
+                    >
+                      {listing.host.name}
+                    </button>
                     <p className="text-sm text-muted-foreground">
                       Joined in {listing.host.joined}
                     </p>
