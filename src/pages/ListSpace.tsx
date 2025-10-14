@@ -13,23 +13,58 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft } from "lucide-react";
 
+const SPACE_TYPES = [
+  "Storage",
+  "Workspace",
+  "Studio",
+  "Workshop",
+  "Gym",
+  "Event Space",
+  "Other",
+] as const;
+
+const AMENITIES = [
+  { id: "wifi", label: "WiFi" },
+  { id: "climate_control", label: "Climate Control" },
+  { id: "24_7_access", label: "24/7 Access" },
+  { id: "security_system", label: "Security System" },
+  { id: "parking", label: "Parking" },
+  { id: "lighting", label: "Lighting" },
+  { id: "ventilation", label: "Ventilation" },
+  { id: "bathroom_access", label: "Bathroom Access" },
+  { id: "kitchen_access", label: "Kitchen Access" },
+  { id: "workspace", label: "Workspace/Desk" },
+] as const;
+
 const listingSchema = z.object({
-  title: z.string().trim().min(1, "Title is required"),
-  location: z.string().trim().min(1, "Location is required"),
+  title: z.string().trim().min(1, "Title is required").max(100, "Title must be less than 100 characters"),
+  location: z.string().trim().min(1, "Location is required").max(200, "Location must be less than 200 characters"),
   price_per_month: z.preprocess(
     (a) => parseInt(z.string().parse(a), 10),
-    z.number().positive()
+    z.number().positive("Price must be a positive number")
   ),
   capacity: z.preprocess(
     (a) => parseInt(z.string().parse(a), 10),
-    z.number().positive()
+    z.number().positive("Capacity must be a positive number")
   ),
-  type: z.string().trim().min(1, "Type is required"),
+  type: z.enum(SPACE_TYPES, {
+    required_error: "Please select a space type",
+  }),
+  amenities: z.array(z.string()).default([]),
 });
 
 type ListingFormValues = z.infer<typeof listingSchema>;
@@ -46,7 +81,8 @@ const ListSpace = () => {
       location: "",
       price_per_month: 0,
       capacity: 0,
-      type: "",
+      type: "Storage",
+      amenities: [],
     },
   });
 
@@ -181,13 +217,75 @@ const ListSpace = () => {
                 name="type"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Type</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="e.g., Storage, Workspace, Studio"
-                        {...field}
-                      />
-                    </FormControl>
+                    <FormLabel>Space Type</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a space type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {SPACE_TYPES.map((type) => (
+                          <SelectItem key={type} value={type}>
+                            {type}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="amenities"
+                render={() => (
+                  <FormItem>
+                    <div className="mb-4">
+                      <FormLabel>Amenities</FormLabel>
+                      <FormDescription>
+                        Select all amenities available in your space
+                      </FormDescription>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      {AMENITIES.map((amenity) => (
+                        <FormField
+                          key={amenity.id}
+                          control={form.control}
+                          name="amenities"
+                          render={({ field }) => {
+                            return (
+                              <FormItem
+                                key={amenity.id}
+                                className="flex flex-row items-start space-x-3 space-y-0"
+                              >
+                                <FormControl>
+                                  <Checkbox
+                                    checked={field.value?.includes(amenity.id)}
+                                    onCheckedChange={(checked) => {
+                                      return checked
+                                        ? field.onChange([...field.value, amenity.id])
+                                        : field.onChange(
+                                            field.value?.filter(
+                                              (value) => value !== amenity.id
+                                            )
+                                          );
+                                    }}
+                                  />
+                                </FormControl>
+                                <FormLabel className="font-normal">
+                                  {amenity.label}
+                                </FormLabel>
+                              </FormItem>
+                            );
+                          }}
+                        />
+                      ))}
+                    </div>
                     <FormMessage />
                   </FormItem>
                 )}
