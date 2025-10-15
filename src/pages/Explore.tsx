@@ -15,6 +15,7 @@ const Explore = () => {
   const [selectedType, setSelectedType] = useState("all");
   const [selectedLocation, setSelectedLocation] = useState("all");
   const [showFilters, setShowFilters] = useState(false);
+  const [sortBy, setSortBy] = useState("default");
 
   useEffect(() => {
     const fetchListings = async () => {
@@ -38,6 +39,25 @@ const Explore = () => {
     const matchesLocation = selectedLocation === "all" || listing.location.includes(selectedLocation);
     
     return matchesSearch && matchesPrice && matchesType && matchesLocation;
+  });
+
+  const sortedListings = [...filteredListings].sort((a, b) => {
+    switch (sortBy) {
+      case "price-low":
+        return parseFloat(a.price_per_month) - parseFloat(b.price_per_month);
+      case "price-high":
+        return parseFloat(b.price_per_month) - parseFloat(a.price_per_month);
+      case "popularity":
+        return (b.views || 0) - (a.views || 0);
+      case "reviews":
+        return (b.rating || 0) - (a.rating || 0);
+      case "size-small":
+        return (a.size || 0) - (b.size || 0);
+      case "size-large":
+        return (b.size || 0) - (a.size || 0);
+      default:
+        return 0;
+    }
   });
 
   return (
@@ -139,24 +159,40 @@ const Explore = () => {
 
           {/* Listings Grid */}
           <div className="flex-1">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between mb-6 gap-4">
               <p className="text-muted-foreground">
                 {filteredListings.length} {filteredListings.length === 1 ? 'space' : 'spaces'} found
               </p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowFilters(!showFilters)}
-                className="lg:hidden"
-              >
-                <SlidersHorizontal className="h-4 w-4" />
-                Filters
-              </Button>
+              <div className="flex items-center gap-2">
+                <Select value={sortBy} onValueChange={setSortBy}>
+                  <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="Sort by" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="default">Default</SelectItem>
+                    <SelectItem value="price-low">Price: Low to High</SelectItem>
+                    <SelectItem value="price-high">Price: High to Low</SelectItem>
+                    <SelectItem value="popularity">Most Popular</SelectItem>
+                    <SelectItem value="reviews">Highest Rated</SelectItem>
+                    <SelectItem value="size-small">Size: Small to Large</SelectItem>
+                    <SelectItem value="size-large">Size: Large to Small</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowFilters(!showFilters)}
+                  className="lg:hidden"
+                >
+                  <SlidersHorizontal className="h-4 w-4" />
+                  Filters
+                </Button>
+              </div>
             </div>
 
-            {filteredListings.length > 0 ? (
+            {sortedListings.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                {filteredListings.map((listing) => (
+                {sortedListings.map((listing) => (
                   <ListingCard key={listing.id} {...listing} />
                 ))}
               </div>
