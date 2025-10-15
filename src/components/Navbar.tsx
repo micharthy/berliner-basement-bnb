@@ -27,7 +27,10 @@ const Navbar = () => {
             >
               List Your Space
             </button>
-            <button className="text-foreground hover:text-primary transition-colors font-medium">
+            <button 
+              onClick={() => navigate("/about")}
+              className="text-foreground hover:text-primary transition-colors font-medium"
+            >
               About
             </button>
           </div>

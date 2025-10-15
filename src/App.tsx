@@ -10,6 +10,7 @@ import Explore from "./pages/Explore";
 import ListingDetail from "./pages/ListingDetail";
 import UserProfile from "./pages/UserProfile";
 import Contact from "./pages/Contact";
+import About from "./pages/About";
 import TermsOfService from "./pages/TermsOfService";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import NotFound from "./pages/NotFound";
@@ -30,6 +31,7 @@ const App = () => (
         <Route path="/listing/:id" element={<ListingDetail />} />
         <Route path="/profile/:userId" element={<UserProfile />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/about" element={<About />} />
         <Route path="/terms-of-service" element={<TermsOfService />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="*" element={<NotFound />} />
