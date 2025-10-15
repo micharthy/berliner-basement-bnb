@@ -1,9 +1,14 @@
 const express = require('express');
 const { Pool } = require('pg');
 const cors = require('cors');
+const { OAuth2Client } = require('google-auth-library');
 
 const app = express();
 const port = 3000;
+
+// TODO: Replace with your own Google Client ID
+const GOOGLE_CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+const client = new OAuth2Client(GOOGLE_CLIENT_ID);
 
 app.use(cors());
 app.use(express.json());
@@ -20,6 +25,35 @@ const pool = new Pool({
 
 app.get('/', (req, res) => {
   res.send('Hello from the backend!');
+});
+
+app.post('/api/auth/google', async (req, res) => {
+  const { token } = req.body;
+  try {
+    const ticket = await client.verifyIdToken({
+        idToken: token,
+        audience: GOOGLE_CLIENT_ID,
+    });
+    const payload = ticket.getPayload();
+    const { sub, email, name, picture } = payload;
+
+    let user = await pool.query('SELECT * FROM users WHERE google_id = $1', [sub]);
+
+    if (user.rows.length === 0) {
+      // Create a new user
+      const newUser = await pool.query(
+        'INSERT INTO users (google_id, email, full_name, avatar_url) VALUES ($1, $2, $3, $4) RETURNING *',
+        [sub, email, name, picture]
+      );
+      user = newUser;
+    }
+
+    // TODO: Create a session and return a session token
+    res.status(200).json({ user: user.rows[0] });
+  } catch (error) {
+    console.error(error);
+    res.status(401).send('Invalid token');
+  }
 });
 
 app.get('/api/listings', async (req, res) => {

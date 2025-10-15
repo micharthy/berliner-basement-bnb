@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Send, MessageSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface Conversation {
   id: number;
@@ -32,29 +33,30 @@ interface Message {
 
 const Inbox = () => {
   const { toast } = useToast();
+  const { user } = useAuth();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState("");
   const [loading, setLoading] = useState(true);
-  
-  // Mock current user - in production, get from auth
-  const currentUserId = 1;
 
   useEffect(() => {
-    fetchConversations();
-  }, []);
+    if (user) {
+      fetchConversations();
+    }
+  }, [user]);
 
   useEffect(() => {
-    if (selectedConversation) {
+    if (selectedConversation && user) {
       fetchMessages(selectedConversation.id);
       markAsRead(selectedConversation.id);
     }
-  }, [selectedConversation]);
+  }, [selectedConversation, user]);
 
   const fetchConversations = async () => {
+    if (!user) return;
     try {
-      const response = await fetch(`http://localhost:3001/api/conversations/${currentUserId}`);
+      const response = await fetch(`http://localhost:3000/api/conversations/${user.id}`);
       const data = await response.json();
       setConversations(data);
     } catch (error) {
@@ -71,7 +73,7 @@ const Inbox = () => {
 
   const fetchMessages = async (conversationId: number) => {
     try {
-      const response = await fetch(`http://localhost:3001/api/conversations/${conversationId}/messages`);
+      const response = await fetch(`http://localhost:3000/api/conversations/${conversationId}/messages`);
       const data = await response.json();
       setMessages(data);
     } catch (error) {
@@ -80,11 +82,12 @@ const Inbox = () => {
   };
 
   const markAsRead = async (conversationId: number) => {
+    if (!user) return;
     try {
-      await fetch(`http://localhost:3001/api/conversations/${conversationId}/read`, {
+      await fetch(`http://localhost:3000/api/conversations/${conversationId}/read`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: currentUserId }),
+        body: JSON.stringify({ userId: user.id }),
       });
       fetchConversations();
     } catch (error) {
@@ -93,15 +96,15 @@ const Inbox = () => {
   };
 
   const sendMessage = async () => {
-    if (!newMessage.trim() || !selectedConversation) return;
+    if (!newMessage.trim() || !selectedConversation || !user) return;
 
     try {
-      const response = await fetch('http://localhost:3001/api/messages', {
+      const response = await fetch('http://localhost:3000/api/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           conversationId: selectedConversation.id,
-          senderId: currentUserId,
+          senderId: user.id,
           recipientId: selectedConversation.other_user_id,
           content: newMessage,
         }),
@@ -140,6 +143,27 @@ const Inbox = () => {
       .join('')
       .toUpperCase();
   };
+
+  if (!user) {
+    return (
+      <>
+        <Helmet>
+          <title>Inbox - Berliner Basement</title>
+          <meta name="description" content="Message other users on Berliner Basement" />
+        </Helmet>
+        <div className="min-h-screen flex flex-col bg-background">
+          <Navbar />
+          <main className="flex-grow container mx-auto px-4 py-8">
+            <div className="text-center">
+              <h1 className="text-4xl font-bold text-foreground mb-8">Messages</h1>
+              <p className="text-muted-foreground">Please sign in to view your messages.</p>
+            </div>
+          </main>
+          <Footer />
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -224,11 +248,11 @@ const Inbox = () => {
                       {messages.map((msg) => (
                         <div
                           key={msg.id}
-                          className={`mb-4 flex ${msg.sender_id === currentUserId ? 'justify-end' : 'justify-start'}`}
+                          className={`mb-4 flex ${msg.sender_id === user.id ? 'justify-end' : 'justify-start'}`}
                         >
                           <div
                             className={`max-w-[70%] rounded-lg p-3 ${
-                              msg.sender_id === currentUserId
+                              msg.sender_id === user.id
                                 ? 'bg-primary text-primary-foreground'
                                 : 'bg-muted text-foreground'
                             }`}
