@@ -1,8 +1,9 @@
 CREATE TABLE users (
     id SERIAL PRIMARY KEY,
+    google_id VARCHAR(255) UNIQUE,
     email VARCHAR(255) UNIQUE NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
     full_name VARCHAR(255),
+    avatar_url VARCHAR(255),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -53,10 +54,10 @@ CREATE TABLE messages (
 );
 
 -- Mock Users
-INSERT INTO users (email, password_hash, full_name) VALUES
-('user1@example.com', 'hash1', 'John Doe'),
-('user2@example.com', 'hash2', 'Jane Smith'),
-('user3@example.com', 'hash3', 'Peter Jones');
+INSERT INTO users (email, full_name) VALUES
+('user1@example.com', 'John Doe'),
+('user2@example.com', 'Jane Smith'),
+('user3@example.com', 'Peter Jones');
 
 -- Mock Listings
 INSERT INTO listings (image_url, title, location, price_per_month, rating, reviews, capacity, type, owner_id) VALUES
