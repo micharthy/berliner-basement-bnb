@@ -39,9 +39,9 @@ const Navbar = () => {
             <Button variant="ghost" size="icon" className="hidden md:flex">
               <Heart className="h-5 w-5" />
             </Button>
-            <Button variant="outline">
+            <Button variant="outline" onClick={() => navigate("/account")}>
               <User className="h-4 w-4" />
-              Sign In
+              My Account
             </Button>
             <Button size="icon" className="md:hidden">
               <Menu className="h-5 w-5" />
