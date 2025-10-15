@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const { Pool } = require('pg');
 const cors = require('cors');
@@ -6,8 +7,7 @@ const { OAuth2Client } = require('google-auth-library');
 const app = express();
 const port = 3000;
 
-// TODO: Replace with your own Google Client ID
-const GOOGLE_CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const client = new OAuth2Client(GOOGLE_CLIENT_ID);
 
 app.use(cors());
@@ -16,11 +16,11 @@ app.use(express.static('../public'));
 app.use('/src', express.static('../src'));
 
 const pool = new Pool({
-  user: 'user',
-  host: 'db',
-  database: 'berliner_basement',
-  password: 'password',
-  port: 5432,
+  user: process.env.DB_USER,
+  host: process.env.DB_HOST,
+  database: process.env.DB_DATABASE,
+  password: process.env.DB_PASSWORD,
+  port: process.env.DB_PORT,
 });
 
 app.get('/', (req, res) => {

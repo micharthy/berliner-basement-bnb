@@ -1,22 +1,16 @@
-import { useState, useEffect } from "react";
 import ListingCard from "./ListingCard";
+import { useListings } from "@/hooks/useListings";
 
 const FeaturedListings = () => {
-  const [listings, setListings] = useState([]);
+  const { listings, loading, error } = useListings();
 
-  useEffect(() => {
-    const fetchListings = async () => {
-      try {
-        const response = await fetch("http://localhost:3001/api/listings");
-        const data = await response.json();
-        setListings(data);
-      } catch (error) {
-        console.error("Error fetching listings:", error);
-      }
-    };
+  if (loading) {
+    return <div>Loading...</div>;
+  }
 
-    fetchListings();
-  }, []);
+  if (error) {
+    return <div>Error: {error.message}</div>;
+  }
 
   return (
     <section className="py-16 bg-background">
@@ -39,4 +33,3 @@ const FeaturedListings = () => {
 };
 
 export default FeaturedListings;
-
