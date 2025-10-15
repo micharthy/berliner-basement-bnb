@@ -10,6 +10,7 @@ import Explore from "./pages/Explore";
 import ListingDetail from "./pages/ListingDetail";
 import UserProfile from "./pages/UserProfile";
 import Account from "./pages/Account";
+import Inbox from "./pages/Inbox";
 import Contact from "./pages/Contact";
 import About from "./pages/About";
 import TermsOfService from "./pages/TermsOfService";
@@ -32,6 +33,7 @@ const App = () => (
         <Route path="/listing/:id" element={<ListingDetail />} />
         <Route path="/profile/:userId" element={<UserProfile />} />
         <Route path="/account" element={<Account />} />
+        <Route path="/inbox" element={<Inbox />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/about" element={<About />} />
         <Route path="/terms-of-service" element={<TermsOfService />} />

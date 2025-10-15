@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Building2, Menu, Heart, User } from "lucide-react";
+import { Building2, Menu, Heart, User, Mail } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 const Navbar = () => {
@@ -38,6 +38,9 @@ const Navbar = () => {
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" className="hidden md:flex">
               <Heart className="h-5 w-5" />
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => navigate("/inbox")}>
+              <Mail className="h-5 w-5" />
             </Button>
             <Button variant="outline" onClick={() => navigate("/account")}>
               <User className="h-4 w-4" />
