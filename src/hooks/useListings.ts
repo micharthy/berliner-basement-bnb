@@ -1,18 +1,5 @@
 import { useState, useEffect } from 'react';
-import { api } from '@/lib/api';
-
-interface Listing {
-  id: number;
-  title: string;
-  location: string;
-  price_per_month: number;
-  image_url: string;
-  rating: number;
-  reviews: number;
-  capacity: number;
-  type: string;
-  owner_id: number;
-}
+import { mockListings, type Listing } from '@/data/mockData';
 
 export const useListings = () => {
   const [listings, setListings] = useState<Listing[]>([]);
@@ -20,10 +7,12 @@ export const useListings = () => {
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
+    // Simulate API call with mock data
     const fetchListings = async () => {
       try {
-        const data = await api.getListings();
-        setListings(data);
+        // Simulate network delay
+        await new Promise(resolve => setTimeout(resolve, 500));
+        setListings(mockListings);
       } catch (err) {
         setError(err as Error);
       } finally {

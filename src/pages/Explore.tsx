@@ -16,15 +16,19 @@ const Explore = () => {
   const [selectedLocation, setSelectedLocation] = useState("all");
   const [showFilters, setShowFilters] = useState(false);
   const [sortBy, setSortBy] = useState("default");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchListings = async () => {
       try {
-        const response = await fetch("http://localhost:3001/api/listings");
-        const data = await response.json();
+        // Use mock data from api.ts
+        const { api } = await import("@/lib/api");
+        const data = await api.getListings();
         setAllListings(data);
       } catch (error) {
         console.error("Error fetching listings:", error);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -190,7 +194,11 @@ const Explore = () => {
               </div>
             </div>
 
-            {sortedListings.length > 0 ? (
+            {loading ? (
+              <div className="text-center py-16">
+                <p className="text-muted-foreground text-lg">Loading listings...</p>
+              </div>
+            ) : sortedListings.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                 {sortedListings.map((listing) => (
                   <ListingCard key={listing.id} {...listing} />

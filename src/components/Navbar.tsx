@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { Building2, Menu, Heart, User, Mail, LogOut } from "lucide-react";
+import { Building2, Menu, Heart, Mail, LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { useGoogleLogin } from "@react-oauth/google";
 import { useAuth } from "@/contexts/AuthContext";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -15,33 +14,7 @@ import {
 
 const Navbar = () => {
   const navigate = useNavigate();
-  const { user, login, logout } = useAuth();
-
-  const googleLogin = useGoogleLogin({
-    onSuccess: async (tokenResponse) => {
-      try {
-        const backendResponse = await fetch('http://localhost:3000/api/auth/google', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token: tokenResponse.access_token }),
-        });
-
-        if (!backendResponse.ok) {
-          throw new Error('Failed to authenticate with backend');
-        }
-
-        const { user: backendUser, token: sessionToken } = await backendResponse.json();
-
-        login(backendUser, sessionToken);
-
-      } catch (error) {
-        console.error("Error during backend authentication:", error);
-      }
-    },
-    onError: (error) => {
-      console.error("Login Failed:", error);
-    },
-  });
+  const { user, logout } = useAuth();
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-border bg-card/80 backdrop-blur-lg">
@@ -104,8 +77,8 @@ const Navbar = () => {
                 </DropdownMenu>
               </>
             ) : (
-              <Button onClick={() => googleLogin()}>
-                Sign in with Google
+              <Button onClick={() => navigate("/")}>
+                Sign in
               </Button>
             )}
             <Button size="icon" className="md:hidden">

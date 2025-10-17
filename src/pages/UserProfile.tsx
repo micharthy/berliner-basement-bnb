@@ -7,116 +7,7 @@ import { Star, MapPin, ArrowLeft, CheckCircle2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ListingCard from "@/components/ListingCard";
-
-// Mock user data
-const mockUsers = [
-  {
-    id: 1,
-    name: "Anna Schmidt",
-    joined: "2022",
-    verified: true,
-    bio: "Berlin local with a passion for sharing spaces and building community. I believe in sustainable living and helping others find affordable solutions in our beautiful city.",
-    totalReviews: 42,
-    averageRating: 4.8,
-    responseRate: 95,
-    responseTime: "within an hour",
-  },
-  {
-    id: 2,
-    name: "Michael Weber",
-    joined: "2021",
-    verified: true,
-    bio: "Property owner in Mitte with several basement spaces available for creative and business use. Always happy to work with reliable tenants.",
-    totalReviews: 67,
-    averageRating: 4.9,
-    responseRate: 98,
-    responseTime: "within a few hours",
-  },
-];
-
-// Mock reviews
-const mockReviews = [
-  {
-    id: 1,
-    userId: 1,
-    reviewerName: "Thomas M.",
-    rating: 5,
-    date: "March 2024",
-    comment: "Anna was incredibly helpful and responsive. The space was exactly as described and perfect for my needs. Highly recommend!",
-  },
-  {
-    id: 2,
-    userId: 1,
-    reviewerName: "Sarah K.",
-    rating: 4.5,
-    date: "February 2024",
-    comment: "Great experience overall. Anna made the process very smooth and was always available to answer questions.",
-  },
-  {
-    id: 3,
-    userId: 1,
-    reviewerName: "David L.",
-    rating: 5,
-    date: "January 2024",
-    comment: "Professional and trustworthy host. The basement space exceeded my expectations. Will definitely work with Anna again.",
-  },
-  {
-    id: 4,
-    userId: 2,
-    reviewerName: "Lisa R.",
-    rating: 5,
-    date: "March 2024",
-    comment: "Michael is an excellent host! Very professional and the workspace is fantastic. Great communication throughout.",
-  },
-  {
-    id: 5,
-    userId: 2,
-    reviewerName: "Jonas P.",
-    rating: 4.8,
-    date: "February 2024",
-    comment: "Wonderful experience renting from Michael. The space is well-maintained and exactly what we needed for our startup.",
-  },
-];
-
-// Mock user listings
-const mockUserListings = [
-  {
-    id: 1,
-    ownerId: 1,
-    image_url: "/src/assets/listing-1.jpg",
-    title: "Cozy Kreuzberg Storage Space",
-    location: "Kreuzberg, Berlin",
-    price_per_month: 299,
-    rating: 4.8,
-    reviews: 42,
-    capacity: 2,
-    type: "Storage" as const,
-  },
-  {
-    id: 2,
-    ownerId: 2,
-    image_url: "/src/assets/listing-2.jpg",
-    title: "Spacious Mitte Workspace",
-    location: "Mitte, Berlin",
-    price_per_month: 450,
-    rating: 4.9,
-    reviews: 67,
-    capacity: 4,
-    type: "Workspace" as const,
-  },
-  {
-    id: 3,
-    ownerId: 2,
-    image_url: "/src/assets/listing-3.jpg",
-    title: "Modern Prenzlauer Berg Studio",
-    location: "Prenzlauer Berg, Berlin",
-    price_per_month: 380,
-    rating: 4.7,
-    reviews: 28,
-    capacity: 3,
-    type: "Studio" as const,
-  },
-];
+import { mockUsers, mockReviews, mockListings } from "@/data/mockData";
 
 const UserProfile = () => {
   const { userId } = useParams();
@@ -124,7 +15,7 @@ const UserProfile = () => {
 
   const user = mockUsers.find((u) => u.id === Number(userId));
   const userReviews = mockReviews.filter((r) => r.userId === Number(userId));
-  const userListings = mockUserListings.filter((l) => l.ownerId === Number(userId));
+  const userListings = mockListings.filter((l) => l.owner_id === Number(userId));
 
   if (!user) {
     return (
@@ -157,13 +48,13 @@ const UserProfile = () => {
           <CardContent className="p-8">
             <div className="flex flex-col md:flex-row gap-6 items-start">
               <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center text-4xl font-bold flex-shrink-0">
-                {user.name.charAt(0)}
+                {user.full_name.charAt(0)}
               </div>
               
               <div className="flex-1 space-y-4">
                 <div>
                   <div className="flex items-center gap-3 mb-2">
-                    <h1 className="text-3xl font-bold text-foreground">{user.name}</h1>
+                    <h1 className="text-3xl font-bold text-foreground">{user.full_name}</h1>
                     {user.verified && (
                       <Badge variant="secondary" className="flex items-center gap-1">
                         <CheckCircle2 className="h-3 w-3" />

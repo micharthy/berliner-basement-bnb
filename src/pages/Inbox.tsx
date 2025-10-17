@@ -56,8 +56,9 @@ const Inbox = () => {
   const fetchConversations = async () => {
     if (!user) return;
     try {
-      const response = await fetch(`http://localhost:3000/api/conversations/${user.id}`);
-      const data = await response.json();
+      // Use mock API
+      const { api } = await import('@/lib/api');
+      const data = await api.getConversations(parseInt(user.id));
       setConversations(data);
     } catch (error) {
       console.error('Error fetching conversations:', error);
@@ -73,8 +74,9 @@ const Inbox = () => {
 
   const fetchMessages = async (conversationId: number) => {
     try {
-      const response = await fetch(`http://localhost:3000/api/conversations/${conversationId}/messages`);
-      const data = await response.json();
+      // Use mock API
+      const { api } = await import('@/lib/api');
+      const data = await api.getMessages(conversationId);
       setMessages(data);
     } catch (error) {
       console.error('Error fetching messages:', error);
@@ -84,11 +86,9 @@ const Inbox = () => {
   const markAsRead = async (conversationId: number) => {
     if (!user) return;
     try {
-      await fetch(`http://localhost:3000/api/conversations/${conversationId}/read`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: user.id }),
-      });
+      // Use mock API
+      const { api } = await import('@/lib/api');
+      await api.markAsRead(conversationId, parseInt(user.id));
       fetchConversations();
     } catch (error) {
       console.error('Error marking as read:', error);
@@ -99,22 +99,18 @@ const Inbox = () => {
     if (!newMessage.trim() || !selectedConversation || !user) return;
 
     try {
-      const response = await fetch('http://localhost:3000/api/messages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          conversationId: selectedConversation.id,
-          senderId: user.id,
-          recipientId: selectedConversation.other_user_id,
-          content: newMessage,
-        }),
+      // Use mock API
+      const { api } = await import('@/lib/api');
+      await api.sendMessage({
+        conversationId: selectedConversation.id,
+        senderId: parseInt(user.id),
+        recipientId: selectedConversation.other_user_id,
+        content: newMessage,
       });
 
-      if (response.ok) {
-        setNewMessage("");
-        fetchMessages(selectedConversation.id);
-        fetchConversations();
-      }
+      setNewMessage("");
+      fetchMessages(selectedConversation.id);
+      fetchConversations();
     } catch (error) {
       console.error('Error sending message:', error);
       toast({

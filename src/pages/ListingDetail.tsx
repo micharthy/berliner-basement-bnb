@@ -8,47 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
-// Mock data - would come from API/database
-const mockListings = [
-  {
-    id: 1,
-    image_url: "/src/assets/listing-1.jpg",
-    title: "Cozy Kreuzberg Storage Space",
-    location: "Kreuzberg, Berlin",
-    price_per_month: 299,
-    rating: 4.8,
-    reviews: 42,
-    capacity: 2,
-    type: "Storage",
-    description: "A beautifully renovated basement space in the heart of Kreuzberg. Perfect for storage or a small workshop. Features include climate control, 24/7 access, and security monitoring.",
-    size: 25,
-    amenities: ["WiFi", "Electricity", "Security", "Climate Control"],
-    host: {
-      name: "Anna Schmidt",
-      joined: "2022",
-      verified: true,
-    },
-  },
-  {
-    id: 2,
-    image_url: "/src/assets/listing-2.jpg",
-    title: "Spacious Mitte Workspace",
-    location: "Mitte, Berlin",
-    price_per_month: 450,
-    rating: 4.9,
-    reviews: 67,
-    capacity: 4,
-    type: "Workspace",
-    description: "Modern basement workspace ideal for creative projects or small business operations. High ceilings, natural light from windows, and excellent soundproofing.",
-    size: 45,
-    amenities: ["WiFi", "Electricity", "Security", "Climate Control"],
-    host: {
-      name: "Michael Weber",
-      joined: "2021",
-      verified: true,
-    },
-  },
-];
+import { mockListings, mockUsers } from "@/data/mockData";
 
 const ListingDetail = () => {
   const { id } = useParams();
@@ -58,6 +18,7 @@ const ListingDetail = () => {
 
   // Find listing by ID
   const listing = mockListings.find((l) => l.id === Number(id));
+  const host = listing ? mockUsers.find((u) => u.id === listing.owner_id) : null;
 
   if (!listing) {
     return (
@@ -186,32 +147,34 @@ const ListingDetail = () => {
             </Card>
 
             {/* Host Info */}
-            <Card>
-              <CardContent className="p-6">
-                <h2 className="text-xl font-semibold mb-4">Hosted by {listing.host.name}</h2>
-                <div className="flex items-start gap-3">
-                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-lg font-semibold">
-                    {listing.host.name.charAt(0)}
+            {host && (
+              <Card>
+                <CardContent className="p-6">
+                  <h2 className="text-xl font-semibold mb-4">Hosted by {host.full_name}</h2>
+                  <div className="flex items-start gap-3">
+                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-lg font-semibold">
+                      {host.full_name.charAt(0)}
+                    </div>
+                    <div>
+                      <button
+                        onClick={() => navigate(`/profile/${host.id}`)}
+                        className="font-medium hover:underline text-foreground"
+                      >
+                        {host.full_name}
+                      </button>
+                      <p className="text-sm text-muted-foreground">
+                        Joined in {host.joined}
+                      </p>
+                      {host.verified && (
+                        <Badge variant="secondary" className="mt-2">
+                          Verified Host
+                        </Badge>
+                      )}
+                    </div>
                   </div>
-                  <div>
-                    <button
-                      onClick={() => navigate(`/profile/${listing.id}`)}
-                      className="font-medium hover:underline text-foreground"
-                    >
-                      {listing.host.name}
-                    </button>
-                    <p className="text-sm text-muted-foreground">
-                      Joined in {listing.host.joined}
-                    </p>
-                    {listing.host.verified && (
-                      <Badge variant="secondary" className="mt-2">
-                        Verified Host
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            )}
           </div>
 
           {/* Booking Card */}

@@ -23,8 +23,8 @@ const FeaturedListings = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {listings.map((listing) => (
-            <ListingCard key={listing.id} {...listing} image_url="/placeholder.svg" />
+          {listings.slice(0, 4).map((listing) => (
+            <ListingCard key={listing.id} {...listing} />
           ))}
         </div>
       </div>

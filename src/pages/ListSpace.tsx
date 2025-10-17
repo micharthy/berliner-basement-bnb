@@ -89,23 +89,19 @@ const ListSpace = () => {
   const onSubmit = async (data: ListingFormValues) => {
     setIsSubmitting(true);
     try {
-      const response = await fetch("http://localhost:3001/api/listings", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to create listing");
-      }
+      // Use mock API
+      const { api } = await import("@/lib/api");
+      await api.createListing(data);
 
       toast({
         title: "Listing submitted!",
         description: "Your basement space has been listed successfully.",
       });
-      navigate("/");
+
+      // Navigate to explore page after short delay
+      setTimeout(() => {
+        navigate("/explore");
+      }, 1500);
     } catch (error) {
       console.error(error);
       toast({
